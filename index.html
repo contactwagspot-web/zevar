@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ZEVAR — Digital Experiences & Creative Technology. Custom websites, Shopify stores, and digital marketing built for your next level.">
+  <meta name="theme-color" content="#050505">
+  <title>ZEVAR — Digital Experiences & Creative Technology</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/TextPlugin.min.js"></script>
+  
+  <!-- Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
+  
+  <style>
+    /* ========================================
+       CSS VARIABLES & RESET
+       ======================================== */
+    :root {
+      --bg: #050505;
+      --bg-elevated: #0a0a0a;
+      --surface: #111111;
+      --surface-hover: #1a1a1a;
+      --border: #222222;
+      --border-light: #333333;
+      --text: #ffffff;
+      --text-muted: #888888;
+      --text-dim: #555555;
+      --accent: #00E5A8;
+      --accent-dim: #00b886;
+      --accent-glow: rgba(0, 229, 168, 0.4);
+      --accent-glow-strong: rgba(0, 229, 168, 0.6);
+      --white: #ffffff;
+      --black: #000000;
+      
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 40px;
+      
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 60px var(--accent-glow);
+      --shadow-glow-strong: 0 0 100px var(--accent-glow-strong);
+      
+      --space-xs: 8px;
+      --space-sm: 16px;
+      --space-md: 24px;
+      --space-lg: 40px;
+      --space-xl: 64px;
+      --space-2xl: 96px;
+      --space-3xl: 128px;
+      
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-base: 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-slow: 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      
+      --container-max: 1400px;
+      --nav-height: 80px;
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --transition-fast: 0ms;
+        --transition-base: 0ms;
+        --transition-slow: 0ms;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
+    }
+    
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    
+    ::selection {
+      background: var(--accent);
+      color: var(--black);
+    }
+    
+    /* ========================================
+       LAYOUT UTILITIES
+       ======================================== */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+    
+    .section {
+      position: relative;
+      padding: var(--space-3xl) 0;
+    }
+    
+    .section--hero {
+      min-height: 100vh;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .section--compact {
+      padding: var(--space-2xl) 0;
+    }
+    
+    /* ========================================
+       TYPOGRAPHY
+       ======================================== */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    
+    .eyebrow {
+      font-family: var(--font-body);
+      font-size: clamp(12px, 1.5vw, 14px);
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: var(--space-md);
+      display: inline-block;
+    }
+    
+    .headline {
+      font-size: clamp(48px, 8vw, 120px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+    }
+    
+    .headline--medium {
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    
+    .headline--small {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    
+    .subline {
+      font-size: clamp(18px, 2.5vw, 24px);
+      color: var(--text-muted);
+      max-width: 600px;
+      line-height: 1.7;
+    }
+    
+    .body-text {
+      font-size: clamp(16px, 1.8vw, 18px);
+      color: var(--text-muted);
+      line-height: 1.8;
+      max-width: 640px;
+    }
+    
+    .label {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    
+    .number {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    
+    /* ========================================
+       BUTTONS
+       ======================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: 18px 36px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: var(--radius-xl);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      white-space: nowrap;
+    }
+    
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    
+    .btn--primary {
+      background: var(--accent);
+      color: var(--black);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .btn--primary:hover {
+      background: var(--white);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow-strong);
+    }
+    
+    .btn--primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+    
+    .btn--secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-light);
+    }
+    
+    .btn--secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 168, 0.05);
+    }
+    
+    .btn--ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: var(--space-sm) var(--space-md);
+    }
+    
+    .btn--ghost:hover {
+      color: var(--accent);
+    }
+    
+    .btn--whatsapp {
+      background: #25D366;
+      color: var(--white);
+      padding: 16px 28px;
+    }
+    
+    .btn--whatsapp:hover {
+      background: #1ea952;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(37, 211, 102, 0.4);
+    }
+    
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+    
+    /* ========================================
+       NAVIGATION
+       ======================================== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 1000;
+      transition: all var(--transition-base);
+    }
+    
+    .nav--scrolled {
+      background: rgba(5, 5, 5, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+    
+    .nav__logo {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      z-index: 1001;
+    }
+    
+    .nav__logo-mark {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .nav__logo-mark svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--black);
+    }
+    
+    .nav__menu {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xl);
+      list-style: none;
+    }
+    
+    .nav__link {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+      position: relative;
+    }
+    
+    .nav__link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width var(--transition-base);
+    }
+    
+    .nav__link:hover {
+      color: var(--accent);
+    }
+    
+    .nav__link:hover::after {
+      width: 100%;
+    }
+    
+    .nav__cta {
+      display: none;
+    }
+    
+    .nav__mobile-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      z-index: 1001;
+    }
+    
+    .nav__mobile-toggle span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--text);
+      margin: 5px auto;
+      border-radius: 2px;
+      transition: all var(--transition-base);
+    }
+    
+    .nav__mobile-toggle[aria-expanded="true"] span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    
+    .nav__mobile-toggle[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+    
+    .nav__mobile-toggle[aria-expanded="true"] span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+    
+    @media (max-width: 900px) {
+      .nav__menu {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 400px;
+        background: var(--bg);
+        border-left: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: calc(var(--nav-height) + var(--space-xl)) var(--space-xl) var(--space-xl);
+        gap: var(--space-lg);
+        transform: translateX(100%);
+        transition: transform var(--transition-slow);
+      }
+      
+      .nav__menu--open {
+        transform: translateX(0);
+      }
+      
+      .nav__link {
+        font-size: 18px;
+      }
+      
+      .nav__cta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        width: 100%;
+        margin-top: var(--space-lg);
+        padding-top: var(--space-lg);
+        border-top: 1px solid var(--border);
+      }
+      
+      .nav__mobile-toggle {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+    
+    /* ========================================
+       HERO SECTION
+       ======================================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .hero__canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    
+    .hero__content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: var(--space-xl);
+      max-width: 900px;
+    }
+    
+    .hero__eyebrow {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .hero__headline {
+      margin: var(--space-md) 0 var(--space-lg);
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    
+    .hero__headline .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    
+    .hero__subline {
+      margin: 0 auto var(--space-2xl);
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .hero__actions {
+      opacity: 0;
+      transform: translateY(20px);
+      justify-content: center;
+    }
+    
+    .hero__scroll {
+      position: absolute;
+      bottom: var(--space-xl);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      opacity: 0;
+      animation: scrollBounce 2s ease-in-out infinite;
+      animation-delay: 2.5s;
+    }
+    
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+    
+    .hero__scroll svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--text-muted);
+      transition: stroke var(--transition-fast);
+    }
+    
+    .hero__scroll:hover svg {
+      stroke: var(--accent);
+    }
+    
+    /* ========================================
+       THREE.JS CANVAS CONTAINER
+       ======================================== */
+    .canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    
+    /* ========================================
+       ABOUT SECTION
+       ======================================== */
+    .about {
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-elevated) 100%);
+    }
+    
+    .about__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3xl);
+      align-items: start;
+    }
+    
+    .about__content {
+      padding-right: var(--space-xl);
+    }
+    
+    .about__visual {
+      position: relative;
+      height: 500px;
+    }
+    
+    .about__cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+    
+    .about__card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .about__card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-base);
+    }
+    
+    .about__card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .about__card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .about__card-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(0, 229, 168, 0.1);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-md);
+    }
+    
+    .about__card-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--accent);
+    }
+    
+    .about__card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+    
+    .about__card-desc {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+    
+    .founder {
+      margin-top: var(--space-2xl);
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border);
+    }
+    
+    .founder__label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: var(--space-md);
+    }
+    
+    .founder__label::before {
+      content: '';
+      width: 40px;
+      height: 2px;
+      background: var(--accent);
+    }
+    
+    .founder__name {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .founder__role {
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+    
+    @media (max-width: 900px) {
+      .about__grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-2xl);
+      }
+      
+      .about__content {
+        padding-right: 0;
+      }
+      
+      .about__visual {
+        height: 300px;
+        order: -1;
+      }
+      
+      .about__cards {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* ========================================
+       SERVICES SECTION
+       ======================================== */
+    .services {
+      background: var(--bg);
+    }
+    
+    .services__header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto var(--space-3xl);
+    }
+    
+    .services__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+    
+    .service-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      transition: all var(--transition-base);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-base);
+    }
+    
+    .service-card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: all var(--transition-slow);
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .service-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+    
+    .service-card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .service-card:hover::after {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+    
+    .service-card__inner {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .service-card__number {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.3;
+      line-height: 1;
+      margin-bottom: var(--space-md);
+      transition: opacity var(--transition-base);
+    }
+    
+    .service-card:hover .service-card__number {
+      opacity: 1;
+    }
+    
+    .service-card__icon {
+      width: 56px;
+      height: 56px;
+      background: rgba(0, 229, 168, 0.1);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+      transition: all var(--transition-base);
+    }
+    
+    .service-card:hover .service-card__icon {
+      background: var(--accent);
+    }
+    
+    .service-card__icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--accent);
+      transition: stroke var(--transition-base);
+    }
+    
+    .service-card:hover .service-card__icon svg {
+      stroke: var(--black);
+    }
+    
+    .service-card__title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .service-card__desc {
+      font-size: 15px;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+    
+    @media (max-width: 1024px) {
+      .services__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .services__grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* ========================================
+       PORTFOLIO SECTION
+       ======================================== */
+    .portfolio {
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-elevated) 100%);
+    }
+    
+    .portfolio__header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: var(--space-2xl);
+      flex-wrap: wrap;
+      gap: var(--space-lg);
+    }
+    
+    .portfolio__filter {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    
+    .portfolio__filter-btn {
+      padding: 10px 20px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .portfolio__filter-btn:hover,
+    .portfolio__filter-btn--active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 168, 0.05);
+    }
+    
+    .portfolio__grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-lg);
+    }
+    
+    .project-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all var(--transition-base);
+    }
+    
+    .project-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .project-card__media {
+      position: relative;
+      aspect-ratio: 16/10;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    
+    .project-card__image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-slow);
+    }
+    
+    .project-card:hover .project-card__image {
+      transform: scale(1.05);
+    }
+    
+    .project-card__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(5, 5, 5, 0.9) 100%);
+      opacity: 0;
+      transition: opacity var(--transition-base);
+      display: flex;
+      align-items: flex-end;
+      padding: var(--space-lg);
+    }
+    
+    .project-card:hover .project-card__overlay {
+      opacity: 1;
+    }
+    
+    .project-card__tags {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    
+    .project-card__tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(10px);
+    }
+    
+    .project-card__content {
+      padding: var(--space-lg);
+    }
+    
+    .project-card__category {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .project-card__title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+      transition: color var(--transition-fast);
+    }
+    
+    .project-card:hover .project-card__title {
+      color: var(--accent);
+    }
+    
+    .project-card__desc {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: var(--space-md);
+    }
+    
+    .project-card__link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+    
+    .project-card__link svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      transition: transform var(--transition-fast);
+    }
+    
+    .project-card__link:hover {
+      color: var(--accent);
+    }
+    
+    .project-card__link:hover svg {
+      transform: translateX(4px);
+    }
+    
+    .project-card--featured {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    
+    .project-card--featured .project-card__media {
+      aspect-ratio: 1;
+    }
+    
+    .project-card--featured .project-card__content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-2xl);
+    }
+    
+    @media (max-width: 1024px) {
+      .portfolio__grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .project-card--featured {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+      
+      .project-card--featured .project-card__media {
+        aspect-ratio: 16/10;
+      }
+    }
+    
+    /* ========================================
+       PROCESS SECTION
+       ======================================== */
+    .process {
+      background: var(--bg);
+    }
+    
+    .process__header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto var(--space-3xl);
+    }
+    
+    .process__timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .process__timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--border);
+      transform: translateX(-50%);
+    }
+    
+    .process__timeline::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--accent);
+      transform: translateX(-50%) scaleY(0);
+      transform-origin: top;
+      transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    
+    .process__timeline--animated::after {
+      transform: translateX(-50%) scaleY(1);
+    }
+    
+    .process__step {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xl);
+      padding: var(--space-xl) 0;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    
+    .process__step:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+    
+    .process__step--visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .process__number {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      width: 80px;
+      text-align: center;
+    }
+    
+    .process__step:nth-child(even) .process__number {
+      text-align: center;
+    }
+    
+    .process__number-label {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--text-dim);
+      line-height: 1;
+      transition: color var(--transition-base);
+    }
+    
+    .process__step--active .process__number-label {
+      color: var(--accent);
+    }
+    
+    .process__number-dot {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      margin: var(--space-md) auto 0;
+      background: var(--border);
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      transition: all var(--transition-base);
+      z-index: 3;
+    }
+    
+    .process__number-dot::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: all var(--transition-base);
+    }
+    
+    .process__step--active .process__number-dot {
+      background: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    
+    .process__step--active .process__number-dot::before {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.5;
+    }
+    
+    .process__content {
+      flex: 1;
+      padding-top: var(--space-sm);
+    }
+    
+    .process__step:nth-child(even) .process__content {
+      text-align: right;
+    }
+    
+    .process__title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .process__desc {
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+    
+    @media (max-width: 900px) {
+      .process__timeline::before,
+      .process__timeline::after {
+        left: 40px;
+      }
+      
+      .process__step {
+        flex-direction: column !important;
+        align-items: flex-start;
+        padding-left: 100px;
+      }
+      
+      .process__number {
+        position: absolute;
+        left: 0;
+        top: var(--space-sm);
+        width: 80px;
+        text-align: left;
+      }
+      
+      .process__step:nth-child(even) .process__number {
+        text-align: left;
+      }
+      
+      .process__content {
+        text-align: left !important;
+      }
+    }
+    
+    /* ========================================
+       WHY ZEVAR SECTION
+       ======================================== */
+    .why {
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-elevated) 100%);
+    }
+    
+    .why__header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto var(--space-3xl);
+    }
+    
+    .why__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+    
+    .why__card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      transition: all var(--transition-base);
+      overflow: hidden;
+    }
+    
+    .why__card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-base);
+    }
+    
+    .why__card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+    
+    .why__card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .why__card-number {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.15;
+      line-height: 1;
+      margin-bottom: var(--space-md);
+      transition: opacity var(--transition-base);
+    }
+    
+    .why__card:hover .why__card-number {
+      opacity: 0.3;
+    }
+    
+    .why__card-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .why__card-desc {
+      font-size: 15px;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+    
+    @media (max-width: 1024px) {
+      .why__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .why__grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* ========================================
+       CTA SECTION
+       ======================================== */
+    .cta {
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .cta::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .cta__canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+    
+    .cta__content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: var(--space-3xl) var(--space-lg);
+    }
+    
+    .cta__headline {
+      margin-bottom: var(--space-lg);
+    }
+    
+    .cta__subline {
+      margin-bottom: var(--space-2xl);
+    }
+    
+    .cta__actions {
+      justify-content: center;
+    }
+    
+    /* ========================================
+       CONTACT & FOOTER
+       ======================================== */
+    .contact {
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      padding: var(--space-3xl) 0 var(--space-xl);
+    }
+    
+    .contact__grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: var(--space-2xl);
+      margin-bottom: var(--space-2xl);
+    }
+    
+    .contact__brand {
+      max-width: 350px;
+    }
+    
+    .contact__logo {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .contact__logo-mark {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .contact__logo-mark svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--black);
+    }
+    
+    .contact__desc {
+      color: var(--text-dim);
+      line-height: 1.8;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .contact__social {
+      display: flex;
+      gap: var(--space-sm);
+    }
+    
+    .contact__social-link {
+      width: 44px;
+      height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+    
+    .contact__social-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 168, 0.05);
+      transform: translateY(-2px);
+    }
+    
+    .contact__social-link svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .contact__column-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .contact__list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    
+    .contact__list-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 15px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+    
+    .contact__list-link:hover {
+      color: var(--accent);
+      transform: translateX(4px);
+    }
+    
+    .contact__list-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    
+    .contact__whatsapp-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 14px 20px;
+      font-size: 14px;
+    }
+    
+    .contact__bottom {
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    
+    .contact__copyright {
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+    
+    .contact__legal {
+      display: flex;
+      gap: var(--space-lg);
+    }
+    
+    .contact__legal-link {
+      font-size: 13px;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    
+    .contact__legal-link:hover {
+      color: var(--accent);
+    }
+    
+    @media (max-width: 1024px) {
+      .contact__grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      
+      .contact__brand {
+        grid-column: span 2;
+        max-width: none;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .contact__grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .contact__brand {
+        grid-column: span 1;
+      }
+      
+      .contact__bottom {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+    
+    /* ========================================
+       FLOATING WHATSAPP BUTTON
+       ======================================== */
+    .whatsapp-float {
+      position: fixed;
+      bottom: var(--space-xl);
+      right: var(--space-xl);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(20px) scale(0.9);
+      transition: all var(--transition-base);
+    }
+    
+    .whatsapp-float--visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    
+    .whatsapp-float__btn {
+      width: 56px;
+      height: 56px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 32px rgba(37, 211, 102, 0.4);
+      text-decoration: none;
+      transition: all var(--transition-base);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 8px 32px rgba(37, 211, 102, 0.4); }
+      50% { box-shadow: 0 8px 32px rgba(37, 211, 102, 0.6), 0 0 0 8px rgba(37, 211, 102, 0.1); }
+    }
+    
+    .whatsapp-float__btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 40px rgba(37, 211, 102, 0.5);
+    }
+    
+    .whatsapp-float__btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    
+    .whatsapp-float__btn svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--white);
+    }
+    
+    @media (max-width: 640px) {
+      .whatsapp-float {
+        bottom: var(--space-lg);
+        right: var(--space-lg);
+      }
+      
+      .whatsapp-float__btn {
+        width: 52px;
+        height: 52px;
+      }
+    }
+    
+    /* ========================================
+       LOADING SCREEN
+       ======================================== */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: var(--space-xl);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    
+    .loader--hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    .loader__logo {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    
+    .loader__logo-mark {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      border-radius: var(--radius-sm);
+      margin-right: var(--space-sm);
+      vertical-align: -0.1em;
+    }
+    
+    .loader__progress {
+      width: 300px;
+      max-width: 80vw;
+      height: 3px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .loader__bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    .loader__text {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    
+    /* ========================================
+       REVEAL ANIMATIONS
+       ======================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    
+    .reveal--visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .reveal--delay-1 { transition-delay: 0.1s; }
+    .reveal--delay-2 { transition-delay: 0.2s; }
+    .reveal--delay-3 { transition-delay: 0.3s; }
+    .reveal--delay-4 { transition-delay: 0.4s; }
+    .reveal--delay-5 { transition-delay: 0.5s; }
+    .reveal--delay-6 { transition-delay: 0.6s; }
+    
+    /* ========================================
+       CURSOR EFFECT (DESKTOP ONLY)
+       ======================================== */
+    @media (pointer: fine) {
+      .cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        mix-blend-mode: difference;
+      }
+      
+      .cursor--active {
+        width: 60px;
+        height: 60px;
+        border-color: transparent;
+        background: var(--accent);
+      }
+      
+      .cursor--text {
+        width: 80px;
+        height: 80px;
+        border-color: var(--text-muted);
+      }
+    }
+    
+    /* ========================================
+       UTILITY CLASSES
+       ======================================== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    
+    .text-gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* ========================================
+       RESPONSIVE ADJUSTMENTS
+       ======================================== */
+    @media (max-width: 640px) {
+      :root {
+        --nav-height: 70px;
+        --space-xl: 48px;
+        --space-2xl: 72px;
+        --space-3xl: 96px;
+      }
+      
+      .section {
+        padding: var(--space-2xl) 0;
+      }
+      
+      .btn {
+        padding: 16px 28px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+  <!-- LOADING SCREEN -->
+  <div class="loader" id="loader" role="status" aria-label="Loading ZEVAR website">
+    <div class="loader__logo">
+      <span class="loader__logo-mark" aria-hidden="true"></span>
+      ZEVAR
+    </div>
+    <div class="loader__progress">
+      <div class="loader__bar" id="loaderBar"></div>
+    </div>
+    <div class="loader__text" id="loaderText">Initializing</div>
+  </div>
+  
+  <!-- CURSOR EFFECT -->
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  
+  <!-- NAVIGATION -->
+  <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo" aria-label="ZEVAR - Home">
+        <span class="nav__logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </span>
+        ZEVAR
+      </a>
+      
+      <ul class="nav__menu" id="navMenu" role="menubar">
+        <li role="none"><a href="#about" class="nav__link" role="menuitem">About</a></li>
+        <li role="none"><a href="#services" class="nav__link" role="menuitem">Services</a></li>
+        <li role="none"><a href="#portfolio" class="nav__link" role="menuitem">Work</a></li>
+        <li role="none"><a href="#process" class="nav__link" role="menuitem">Process</a></li>
+        <li role="none"><a href="#why" class="nav__link" role="menuitem">Why ZEVAR</a></li>
+        <li role="none"><a href="#contact" class="nav__link" role="menuitem">Contact</a></li>
+        
+        <div class="nav__cta">
+          <a href="https://wa.me/918281831885?text=Hi%20ZEVAR%2C%20I'm%20interested%20in%20discussing%20a%20project.%20Please%20share%20the%20next%20steps." class="btn btn--primary btn--whatsapp" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Start a Project
+          </a>
+        </div>
+      </ul>
+      
+      <a href="https://wa.me/918281831885?text=Hi%20ZEVAR%2C%20I'm%20interested%20in%20discussing%20a%20project.%20Please%20share%20the%20next%20steps." class="btn btn--primary nav__cta" target="_blank" rel="noopener">
+        Start a Project
+      </a>
+      
+      <button class="nav__mobile-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Toggle navigation menu">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+  
+  <!-- HERO SECTION -->
+  <section class="section section--hero hero" id="hero" aria-labelledby="hero-title">
+    <div class="canvas-container" id="heroCanvas"></div>
+    
+    <div class="hero__content">
+      <p class="hero__eyebrow reveal" id="heroEyebrow">Digital Experiences & Creative Technology</p>
+      <h1 class="hero__headline" id="heroTitle">
+        <span class="word">We Build</span>
+        <span class="word">Digital</span>
+        <span class="word">Experiences</span>
+      </h1>
+      <p class="hero__subline reveal">Websites, eCommerce and digital growth engineered for the next generation.</p>
+      <div class="hero__actions btn-group reveal">
+        <a href="#portfolio" class="btn btn--primary">Explore Our Work</a>
+        <a href="https://wa.me/918281831885?text=Hi%20ZEVAR%2C%20I'm%20interested%20in%20discussing%20a%20project.%20Please%20share%20the%20next%20steps." class="btn btn--secondary" target="_blank" rel="noopener">Start a Project</a>
+      </div>
+    </div>
+    
+    <div class="hero__scroll reveal" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M19 12l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+  
+  <!-- ABOUT SECTION -->
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <div class="about__grid">
+        <div class="about__content reveal">
+          <p class="eyebrow">About ZEVAR</p>
+          <h2 class="headline--medium" id="about-title">Not Just Websites.<br>Digital Experiences.</h2>
+          <p class="body-text" style="margin-top: var(--space-lg);">
+            ZEVAR is a creative digital agency helping businesses build a stronger online presence. We combine design, development, and digital strategy to create online experiences that represent your brand and support your business goals.
+          </p>
+          
+          <div class="about__cards">
+            <article class="about__card reveal--delay-1">
+              <div class="about__card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/>
+                  <path d="M8 21h8M12 17v4"/>
+                </svg>
+              </div>
+              <h3 class="about__card-title">Custom Development</h3>
+              <p class="about__card-desc">Tailored websites and applications built with modern technologies for performance and scale.</p>
+            </article>
+            
+            <article class="about__card reveal--delay-2">
+              <div class="about__card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 6v6l4 2"/>
+                </svg>
+              </div>
+              <h3 class="about__card-title">E-Commerce Excellence</h3>
+              <p class="about__card-desc">Shopify stores and custom e-commerce solutions designed to convert visitors into customers.</p>
+            </article>
+            
+            <article class="about__card reveal--delay-3">
+              <div class="about__card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
+                  <path d="M12 22V12M22 8.5L12 15.5L2 8.5"/>
+                </svg>
+              </div>
+              <h3 class="about__card-title">Digital Marketing</h3>
+              <p class="about__card-desc">Data-driven campaigns across Meta, Google, and social platforms that drive measurable growth.</p>
+            </article>
+            
+            <article class="about__card reveal--delay-4">
+              <div class="about__card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </div>
+              <h3 class="about__card-title">Brand Identity</h3>
+              <p class="about__card-desc">Complete brand systems including logos, guidelines, and visual language that resonates.</p>
+            </article>
+          </div>
+          
+          <div class="founder reveal--delay-5">
+            <p class="founder__label">Founder</p>
+            <h3 class="founder__name">Muhammad Niyas</h3>
+            <p class="founder__role">Founded in Calicut, Kerala — building digital experiences for businesses worldwide.</p>
+          </div>
+        </div>
+        
+        <div class="about__visual reveal" id="aboutCanvas"></div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- SERVICES SECTION -->
+  <section class="section services" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <header class="services__header reveal">
+        <p class="eyebrow">What We Do</p>
+        <h2 class="headline--medium" id="services-title">Services Engineered for Impact</h2>
+        <p class="subline" style="margin-top: var(--space-md); margin-left: auto; margin-right: auto;">
+          Every service is crafted with precision, combining technical excellence with creative vision to deliver measurable results.
+        </p>
+      </header>
+      
+      <div class="services__grid">
+        <article class="service-card reveal--delay-1" data-service="web">
+          <div class="service-card__inner">
+            <span class="service-card__number">01</span>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Custom Website Development</h3>
+            <p class="service-card__desc">Modern, performant websites built with React, Next.js, and cutting-edge web technologies. Mobile-first, accessible, and optimized for Core Web Vitals.</p>
+          </div>
+        </article>
+        
+        <article class="service-card reveal--delay-2" data-service="shopify">
+          <div class="service-card__inner">
+            <span class="service-card__number">02</span>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+                <path d="M12 12l-4 2"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Shopify eCommerce Development</h3>
+            <p class="service-card__desc">High-converting Shopify stores with custom themes, app integrations, and optimized checkout flows. From setup to scale.</p>
+          </div>
+        </article>
+        
+        <article class="service-card reveal--delay-3" data-service="redesign">
+          <div class="service-card__inner">
+            <span class="service-card__number">03</span>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+          </div>
+          <h3 class="service-card__title">Website Redesign</h3>
+          <p class="service-card__desc">Transform outdated websites into modern, conversion-focused experiences. UX audits, design systems, and seamless migrations.</p>
+        </div>
+      </article>
+      
+      <article class="service-card reveal--delay-4" data-service="marketing">
+        <div class="service-card__inner">
+          <span class="service-card__number">04</span>
+          <div class="service-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 20V10M12 20V4M6 20v-6"/>
+              <path d="M4 20h16"/>
+            </svg>
+          </div>
+          <h3 class="service-card__title">Digital Marketing</h3>
+          <p class="service-card__desc">Performance marketing across Meta, Google, and social platforms. Strategy, creative, and optimization for measurable ROI.</p>
+        </div>
+      </article>
+      
+      <article class="service-card reveal--delay-5" data-service="brand">
+        <div class="service-card__inner">
+          <span class="service-card__number">05</span>
+          <div class="service-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v8M8 12h8"/>
+            </svg>
+          </div>
+          <h3 class="service-card__title">Brand Identity & Creative Design</h3>
+          <p class="service-card__desc">Complete brand systems: logos, typography, color palettes, guidelines, and marketing collateral that tells your story.</p>
+        </div>
+      </article>
+      
+      <article class="service-card reveal--delay-6" data-service="landing">
+        <div class="service-card__inner">
+          <span class="service-card__number">06</span>
+          <div class="service-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <h3 class="service-card__title">Conversion-Focused Landing Pages</h3>
+          <p class="service-card__desc">High-converting landing pages with persuasive copy, strategic CTAs, and A/B testing built in. Designed for campaigns that convert.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  
+  <!-- PORTFOLIO SECTION -->
+  <section class="section portfolio" id="portfolio" aria-labelledby="portfolio-title">
+    <div class="container">
+      <header class="portfolio__header reveal">
+        <div>
+          <p class="eyebrow">Selected Work</p>
+          <h2 class="headline--medium" id="portfolio-title">Projects That Move Businesses Forward</h2>
+        </div>
+        <div class="portfolio__filter" role="tablist" aria-label="Project filters">
+          <button class="portfolio__filter-btn portfolio__filter-btn--active" role="tab" aria-selected="true" data-filter="all">All</button>
+          <button class="portfolio__filter-btn" role="tab" aria-selected="false" data-filter="web">Websites</button>
+          <button class="portfolio__filter-btn" role="tab" aria-selected="false" data-filter="ecommerce">eCommerce</button>
+          <button class="portfolio__filter-btn" role="tab" aria-selected="false" data-filter="brand">Brand</button>
+        </div>
+      </header>
+      
+      <div class="portfolio__grid" id="portfolioGrid">
+        <!-- Project cards will be rendered by JS -->
+      </div>
+    </div>
+  </section>
+  
+  <!-- PROCESS SECTION -->
+  <section class="section process" id="process" aria-labelledby="process-title">
+    <div class="container">
+      <header class="process__header reveal">
+        <p class="eyebrow">How We Work</p>
+        <h2 class="headline--medium" id="process-title">Clear Process. Thoughtful Execution.</h2>
+        <p class="subline" style="margin-top: var(--space-md); margin-left: auto; margin-right: auto;">
+          Every project follows a proven framework designed to deliver clarity, quality, and results on time.
+        </p>
+      </header>
+      
+      <div class="process__timeline" id="processTimeline">
+        <div class="process__step" data-step="1">
+          <div class="process__number">
+            <div class="process__number-label">01</div>
+            <div class="process__number-dot" aria-hidden="true"></div>
+          </div>
+          <div class="process__content">
+            <h3 class="process__title">Discover</h3>
+            <p class="process__desc">We understand your business, audience, goals, and requirements through deep research and strategic workshops.</p>
+          </div>
+        </div>
+        
+        <div class="process__step" data-step="2">
+          <div class="process__number">
+            <div class="process__number-label">02</div>
+            <div class="process__number-dot" aria-hidden="true"></div>
+          </div>
+          <div class="process__content">
+            <h3 class="process__title">Design</h3>
+            <p class="process__desc">We craft the creative direction, user experience, and visual identity through iterative design sprints and prototypes.</p>
+          </div>
+        </div>
+        
+        <div class="process__step" data-step="3">
+          <div class="process__number">
+            <div class="process__number-label">03</div>
+            <div class="process__number-dot" aria-hidden="true"></div>
+          </div>
+          <div class="process__content">
+            <h3 class="process__title">Develop</h3>
+            <p class="process__desc">We build with modern technologies, clean code, and rigorous testing. Performance, accessibility, and scalability from day one.</p>
+          </div>
+        </div>
+        
+        <div class="process__step" data-step="4">
+          <div class="process__number">
+            <div class="process__number-label">04</div>
+            <div class="process__number-dot" aria-hidden="true"></div>
+          </div>
+          <div class="process__content">
+            <h3 class="process__title">Launch</h3>
+            <p class="process__desc">We deploy with zero-downtime strategies, monitoring, and handover documentation. Your team is trained and ready.</p>
+          </div>
+        </div>
+        
+        <div class="process__step" data-step="5">
+          <div class="process__number">
+            <div class="process__number-label">05</div>
+            <div class="process__number-dot" aria-hidden="true"></div>
+          </div>
+          <div class="process__content">
+            <h3 class="process__title">Grow</h3>
+            <p class="process__desc">Ongoing optimization, analytics, and strategic support to ensure your digital presence evolves with your business.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- WHY ZEVAR SECTION -->
+  <section class="section why" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <header class="why__header reveal">
+        <p class="eyebrow">Why Choose Us</p>
+        <h2 class="headline--medium" id="why-title">Thoughtful Design. Reliable Execution.</h2>
+        <p class="subline" style="margin-top: var(--space-md); margin-left: auto; margin-right: auto;">
+          We don't just build websites. We build digital foundations for growth.
+        </p>
+      </header>
+      
+      <div class="why__grid">
+        <article class="why__card reveal--delay-1">
+          <span class="why__card-number">01</span>
+          <h3 class="why__card-title">Designed Around Your Brand</h3>
+          <p class="why__card-desc">Every project begins with the business and its audience rather than a generic template. Your unique identity drives every decision.</p>
+        </article>
+        
+        <article class="why__card reveal--delay-2">
+          <span class="why__card-number">02</span>
+          <h3 class="why__card-title">Built for Real Use</h3>
+          <p class="why__card-desc">Responsive layouts, working interactions, and attention to the visitor's experience. No broken links, slow loads, or dead ends.</p>
+        </article>
+        
+        <article class="why__card reveal--delay-3">
+          <span class="why__card-number">03</span>
+          <h3 class="why__card-title">Modern Interactions & Animations</h3>
+          <p class="why__card-desc">Meaningful motion that guides users, communicates state, and delights. Performance-optimized and respectful of reduced-motion preferences.</p>
+        </article>
+        
+        <article class="why__card reveal--delay-4">
+          <span class="why__card-number">04</span>
+          <h3 class="why__card-title">eCommerce-Ready Solutions</h3>
+          <p class="why__card-desc">Shopify and custom commerce platforms with optimized checkout, inventory sync, and conversion-focused product experiences.</p>
+        </article>
+        
+        <article class="why__card reveal--delay-5">
+          <span class="why__card-number">05</span>
+          <h3 class="why__card-title">Reliable Project Communication</h3>
+          <p class="why__card-desc">Agreed scope, transparent pricing, and a defined process. Weekly updates, clear timelines, and no surprises.</p>
+        </article>
+        
+        <article class="why__card reveal--delay-6">
+          <span class="why__card-number">06</span>
+          <h3 class="why__card-title">Fast Project Delivery</h3>
+          <p class="why__card-desc">Streamlined workflows and experienced teams mean quality work delivered on schedule. Your next level doesn't wait.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  
+  <!-- CTA SECTION -->
+  <section class="section cta" id="cta" aria-labelledby="cta-title">
+    <div class="cta__canvas" id="ctaCanvas"></div>
+    <div class="container">
+      <div class="cta__content reveal">
+        <p class="eyebrow" style="color: var(--accent);">Ready to Begin</p>
+        <h2 class="headline--medium cta__headline" id="cta-title">Have a Vision?<br>Let's Build It.</h2>
+        <p class="subline cta__subline">Your next digital experience starts here. Tell us about your project and we'll explore how ZEVAR can help bring it to life.</p>
+        <div class="cta__actions btn-group">
+          <a href="https://wa.me/918281831885?text=Hi%20ZEVAR%2C%20I'm%20interested%20in%20discussing%20a%20project.%20Please%20share%20the%20next%20steps." class="btn btn--primary" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Start a Project
+          </a>
+          <a href="https://wa.me/918281831885" class="btn btn--secondary" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-
